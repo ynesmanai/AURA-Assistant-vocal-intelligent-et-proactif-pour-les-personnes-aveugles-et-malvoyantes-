@@ -1,5 +1,59 @@
 import { Lang } from '../types/aura';
 
+interface SpeechQueueItem {
+  text: string;
+  lang: Lang;
+  rate: number;
+  volume: number;
+  onEnd?: () => void;
+}
+
+const speechQueue: SpeechQueueItem[] = [];
+let isSpeakingNow = false;
+
+function getSpeechLangTag(lang: Lang): string {
+  if (lang === 'fr') return 'fr-FR';
+  if (lang === 'en') return 'en-US';
+  if (lang === 'tn') return 'ar-TN';
+  return 'ar-SA';
+}
+
+function processQueue() {
+  if (isSpeakingNow || speechQueue.length === 0) return;
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    const item = speechQueue.shift();
+    item?.onEnd?.();
+    return;
+  }
+
+  const next = speechQueue.shift()!;
+  isSpeakingNow = true;
+
+  const utter = new SpeechSynthesisUtterance(next.text);
+  const targetLang = getSpeechLangTag(next.lang);
+  utter.lang = targetLang;
+  utter.rate = next.rate;
+  utter.volume = next.volume;
+
+  const voices = window.speechSynthesis.getVoices();
+  const matchedVoice =
+    voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
+    voices.find((v) => v.lang.toLowerCase().startsWith(targetLang.split('-')[0]));
+  if (matchedVoice) {
+    utter.voice = matchedVoice;
+  }
+
+  const finish = () => {
+    isSpeakingNow = false;
+    next.onEnd?.();
+    processQueue();
+  };
+
+  utter.onend = finish;
+  utter.onerror = finish;
+  window.speechSynthesis.speak(utter);
+}
+
 // Subtle audio earcons so blind/low-vision users hear when AURA starts/stops listening
 export function playEarcon(kind: 'listenStart' | 'listenStop' | 'alert' | 'confirm') {
   if (typeof window === 'undefined') return;
@@ -38,27 +92,29 @@ export function playEarcon(kind: 'listenStart' | 'listenStop' | 'alert' | 'confi
   }
 }
 
+/**
+ * Queues speech so consecutive messages are all read in full without cutting off the previous one.
+ * Pass `interrupt = true` only when you explicitly want to replace current speech.
+ */
 export function speakText(
   text: string,
   lang: Lang,
   rate = 1.0,
   volume = 1.0,
-  onEnd?: () => void
+  onEnd?: () => void,
+  interrupt = false
 ) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    onEnd?.();
-    return;
+  if (!text.trim()) return;
+  if (interrupt) {
+    stopSpeaking();
   }
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = lang === 'fr' ? 'fr-FR' : 'en-US';
-  utter.rate = rate;
-  utter.volume = volume;
-  if (onEnd) utter.onend = onEnd;
-  window.speechSynthesis.speak(utter);
+  speechQueue.push({ text, lang, rate, volume, onEnd });
+  processQueue();
 }
 
 export function stopSpeaking() {
+  speechQueue.length = 0;
+  isSpeakingNow = false;
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
@@ -84,7 +140,7 @@ export function createRecognizer(lang: Lang): SpeechRecognitionLike | null {
   const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
   if (!Ctor) return null;
   const rec = new Ctor();
-  rec.lang = lang === 'fr' ? 'fr-FR' : 'en-US';
+  rec.lang = getSpeechLangTag(lang);
   rec.interimResults = false;
   rec.maxAlternatives = 1;
   return rec;

@@ -1,17 +1,16 @@
 import { WeatherInfo } from '../types/aura';
 
-function decodeWeatherCode(code: number): { fr: string; en: string } {
-  if (code === 0) return { fr: 'ciel dégagé', en: 'clear sky' };
-  if (code <= 3) return { fr: 'partiellement nuageux', en: 'partly cloudy' };
-  if (code <= 48) return { fr: 'brouillard', en: 'foggy' };
-  if (code <= 67) return { fr: 'pluie ou bruine', en: 'rain or drizzle' };
-  if (code <= 77) return { fr: 'neige', en: 'snow' };
-  if (code <= 82) return { fr: 'averses', en: 'rain showers' };
-  return { fr: 'orage', en: 'thunderstorm' };
+function decodeWeatherCode(code: number): { fr: string; en: string; ar: string; tn: string } {
+  if (code === 0) return { fr: 'ciel dégagé', en: 'clear sky', ar: 'سماء صافية', tn: 'el ta9s safi' };
+  if (code <= 3) return { fr: 'partiellement nuageux', en: 'partly cloudy', ar: 'غائم جزئياً', tn: 'fih chwaya s7ab' };
+  if (code <= 48) return { fr: 'brouillard', en: 'foggy', ar: 'ضباب', tn: 'famma dhbab' };
+  if (code <= 67) return { fr: 'pluie ou bruine', en: 'rain or drizzle', ar: 'أمطار خفيفة', tn: 'famma chta' };
+  if (code <= 77) return { fr: 'neige', en: 'snow', ar: 'ثلوج', tn: 'famma thalj' };
+  if (code <= 82) return { fr: 'averses', en: 'rain showers', ar: 'زخات مطر', tn: 'chta 9wiya chwaya' };
+  return { fr: 'orage', en: 'thunderstorm', ar: 'عاصفة رعدية', tn: 'famma r3ad' };
 }
 
 export async function fetchFreeWeather(): Promise<WeatherInfo> {
-  // Default coordinates: Tunis (36.8065, 10.1815) if geolocation is declined/unavailable
   let lat = 36.8065;
   let lon = 10.1815;
   let city = 'Tunis';
@@ -25,7 +24,7 @@ export async function fetchFreeWeather(): Promise<WeatherInfo> {
       lon = pos.coords.longitude;
       city = `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
     } catch {
-      // Fallback to default city
+      // Fallback to Tunis
     }
   }
 

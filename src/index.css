@@ -1,14 +1,14 @@
 :root {
-  --bg: #070b14;
-  --surface: #0f172a;
-  --surface-elevated: #16223b;
-  --text: #f8fafc;
-  --text-muted: #cbd5e1;
-  --accent: #38bdf8;
-  --accent-warm: #fbbf24;
-  --danger: #f43f5e;
-  --success: #10b981;
-  --border: rgba(148, 163, 184, 0.25);
+  --bg: #121016;
+  --surface: #1b1822;
+  --surface-elevated: #252130;
+  --text: #faf6f0;
+  --text-muted: #cbbba8;
+  --accent: #f59e0b;
+  --accent-soft: #fb923c;
+  --accent-sage: #34d399;
+  --danger: #fb7185;
+  --border: rgba(250, 246, 240, 0.16);
   --focus-ring: #fde047;
   --font-size-base: 17px;
 }
@@ -19,7 +19,7 @@ body.high-contrast {
   --surface-elevated: #141414;
   --text: #ffffff;
   --text-muted: #fde047;
-  --accent: #38bdf8;
+  --accent: #fbbf24;
   --border: #ffffff;
 }
 
@@ -37,11 +37,14 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.11) 0%, transparent 48%),
+    radial-gradient(circle at 85% 10%, rgba(251, 146, 60, 0.08) 0%, transparent 45%),
+    var(--bg);
   color: var(--text);
   font-family: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, sans-serif;
   min-height: 100vh;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 button, input, textarea, select {
@@ -68,7 +71,7 @@ button, input, textarea, select {
 .app-shell {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 18px 20px 64px;
+  padding: 20px 20px 64px;
 }
 
 .header {
@@ -78,7 +81,7 @@ button, input, textarea, select {
   justify-content: space-between;
   gap: 14px;
   padding-bottom: 16px;
-  border-bottom: 2px solid var(--border);
+  border-bottom: 1px solid var(--border);
   margin-bottom: 22px;
 }
 
@@ -89,10 +92,10 @@ button, input, textarea, select {
 }
 
 .brand-mark {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.35), rgba(56, 189, 248, 0.08));
+  background: radial-gradient(circle at 30% 30%, rgba(251, 191, 36, 0.45), rgba(251, 146, 60, 0.14));
   border: 2px solid var(--accent);
   display: flex;
   align-items: center;
@@ -105,14 +108,14 @@ button, input, textarea, select {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 18px;
-  border-radius: 12px;
-  border: 2px solid var(--border);
+  padding: 11px 17px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
   background: var(--surface-elevated);
   color: var(--text);
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.15s ease;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 .btn:hover:not(:disabled) {
@@ -124,15 +127,15 @@ button, input, textarea, select {
 }
 
 .btn-primary {
-  background: var(--accent);
-  color: #04101f;
-  border-color: var(--accent);
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #140c02;
+  border-color: #fbbf24;
 }
 
 .btn-warm {
-  background: var(--accent-warm);
-  color: #110c00;
-  border-color: var(--accent-warm);
+  background: rgba(251, 191, 36, 0.18);
+  color: #fde68a;
+  border-color: var(--accent);
 }
 
 .btn-danger {
@@ -141,30 +144,55 @@ button, input, textarea, select {
   border-color: var(--danger);
 }
 
-/* Pulsing Voice Orb */
-@keyframes auraPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
-  50% { box-shadow: 0 0 0 22px rgba(56, 189, 248, 0); }
+.lang-group {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.lang-pill {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 6px 11px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.lang-pill.active {
+  background: var(--accent);
+  color: #140c02;
+}
+
+/* Warm Breathing Voice Companion Orb */
+@keyframes warmBreathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); transform: scale(1); }
+  50% { box-shadow: 0 0 0 22px rgba(245, 158, 11, 0); transform: scale(1.03); }
 }
 
 .voice-orb-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding: 26px 20px;
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: 20px;
+  gap: 16px;
+  padding: 28px 22px;
+  background: linear-gradient(160deg, rgba(37, 33, 48, 0.9), rgba(27, 24, 34, 0.95));
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
   margin-bottom: 22px;
 }
 
 .voice-orb {
-  width: 124px;
-  height: 124px;
+  width: 128px;
+  height: 128px;
   border-radius: 50%;
   border: 3px solid var(--accent);
-  background: radial-gradient(circle at 35% 35%, rgba(56, 189, 248, 0.35), #0a1428);
+  background: radial-gradient(circle at 35% 30%, rgba(251, 191, 36, 0.42), rgba(234, 88, 12, 0.16), #1c1623);
   color: var(--text);
   display: flex;
   flex-direction: column;
@@ -173,12 +201,17 @@ button, input, textarea, select {
   gap: 6px;
   font-weight: 700;
   cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.voice-orb:hover {
+  transform: scale(1.03);
 }
 
 .voice-orb.listening {
-  border-color: var(--accent-warm);
-  background: radial-gradient(circle at 35% 35%, rgba(251, 191, 36, 0.4), #1f1606);
-  animation: auraPulse 1.4s infinite;
+  border-color: var(--accent-sage);
+  background: radial-gradient(circle at 35% 30%, rgba(52, 211, 153, 0.45), #15241e);
+  animation: warmBreathe 1.4s infinite;
 }
 
 .quick-actions {
@@ -202,8 +235,8 @@ button, input, textarea, select {
 
 .panel {
   background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: 18px;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
   padding: 20px;
 }
 
@@ -211,20 +244,20 @@ button, input, textarea, select {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-height: 380px;
+  max-height: 400px;
   overflow-y: auto;
   margin-bottom: 14px;
 }
 
 .msg {
-  padding: 13px 16px;
-  border-radius: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
   border: 1px solid var(--border);
 }
 
 .msg.user {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
   align-self: flex-end;
   max-width: 88%;
 }
@@ -235,11 +268,6 @@ button, input, textarea, select {
   max-width: 92%;
 }
 
-.msg.proactive {
-  background: rgba(251, 191, 36, 0.14);
-  border-color: var(--accent-warm);
-}
-
 .task-item {
   display: flex;
   align-items: center;
@@ -248,10 +276,10 @@ button, input, textarea, select {
   padding: 12px 14px;
   background: var(--surface-elevated);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 .task-item.done {
-  opacity: 0.65;
+  opacity: 0.6;
   text-decoration: line-through;
 }

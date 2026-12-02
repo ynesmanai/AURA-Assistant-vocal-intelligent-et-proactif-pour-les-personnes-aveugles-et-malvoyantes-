@@ -11,9 +11,14 @@ interface FeedOption {
 }
 
 const FR_FEEDS: FeedOption[] = [
-  { source: 'Mosaïque FM (Tunisie)', url: 'https://www.mosaiquefm.net/fr/rss' },
-  { source: 'Kapitalis (Tunisie)', url: 'https://kapitalis.com/tunisie/feed/' },
+  { source: 'Mosaïque FM', url: 'https://www.mosaiquefm.net/fr/rss' },
+  { source: 'Kapitalis', url: 'https://kapitalis.com/tunisie/feed/' },
   { source: 'France 24', url: 'https://www.france24.com/fr/rss' },
+];
+
+const AR_FEEDS: FeedOption[] = [
+  { source: 'Mosaïque FM', url: 'https://www.mosaiquefm.net/rss' },
+  { source: 'Mosaïque FM FR', url: 'https://www.mosaiquefm.net/fr/rss' },
 ];
 
 const EN_FEEDS: FeedOption[] = [
@@ -21,7 +26,8 @@ const EN_FEEDS: FeedOption[] = [
 ];
 
 export async function fetchFreeNews(lang: Lang): Promise<NewsResult> {
-  const candidates = lang === 'fr' ? FR_FEEDS : EN_FEEDS;
+  const candidates =
+    lang === 'ar' || lang === 'tn' ? AR_FEEDS : lang === 'en' ? EN_FEEDS : FR_FEEDS;
 
   for (const feed of candidates) {
     try {
