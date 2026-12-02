@@ -15,10 +15,12 @@ import {
   Send,
   Sparkles,
   Contrast,
+  Newspaper,
 } from 'lucide-react';
 import { AuraMessage, AuraSettings, AuraTask, Lang } from './types/aura';
 import { createRecognizer, playEarcon, speakText, stopSpeaking } from './services/speechService';
 import { fetchFreeWeather } from './services/weatherService';
+import { fetchFreeNews } from './services/newsService';
 import { askGeminiFree } from './services/geminiService';
 
 const STORAGE_TASKS = 'aura_tasks_v1';
@@ -163,10 +165,24 @@ export function App() {
             .map((t) => `${t.title}${t.time ? ` at ${t.time}` : ''}`)
             .join(', ')}.`;
 
+    let newsPart = '';
+    try {
+      const news = await fetchFreeNews(lang);
+      newsPart =
+        lang === 'fr'
+          ? `Actualités selon ${news.source} : ${news.headlines.join('. ')}.`
+          : `Top news from ${news.source}: ${news.headlines.join('. ')}.`;
+    } catch {
+      newsPart =
+        lang === 'fr'
+          ? 'Les actualités en direct sont momentanément indisponibles.'
+          : 'Live news is temporarily unavailable.';
+    }
+
     const fullBriefing =
       lang === 'fr'
-        ? `Voici votre briefing du ${dateStr}. ${weatherPart} ${tasksPart}`
-        : `Here is your briefing for ${dateStr}. ${weatherPart} ${tasksPart}`;
+        ? `Voici votre briefing du ${dateStr}. ${weatherPart} ${tasksPart} ${newsPart}`
+        : `Here is your briefing for ${dateStr}. ${weatherPart} ${tasksPart} ${newsPart}`;
 
     auraReply(fullBriefing, 'aura');
 
@@ -191,6 +207,26 @@ export function App() {
 
     setBusy(false);
   }, [lang, tasks, auraReply]);
+
+  const readLiveNews = useCallback(async () => {
+    setBusy(true);
+    try {
+      const news = await fetchFreeNews(lang);
+      const text =
+        lang === 'fr'
+          ? `Voici les trois titres principaux selon ${news.source} : ${news.headlines.join('. ')}.`
+          : `Here are the top three headlines from ${news.source}: ${news.headlines.join('. ')}.`;
+      auraReply(text);
+    } catch {
+      auraReply(
+        lang === 'fr'
+          ? 'Impossible de récupérer les actualités pour le moment.'
+          : 'Unable to fetch live news right now.'
+      );
+    } finally {
+      setBusy(false);
+    }
+  }, [lang, auraReply]);
 
   const handleConfirmPending = (msgId: string, accepted: boolean) => {
     const target = messages.find((m) => m.id === msgId);
@@ -254,8 +290,16 @@ export function App() {
         return;
       }
 
-      // 2. Briefing or Weather
-      if (/(briefing|résumé|météo|weather|temps fait-il)/i.test(low)) {
+      // 2. Briefing, Weather, or News
+      if (/(briefing|résumé)/i.test(low)) {
+        await runDailyBriefing();
+        return;
+      }
+      if (/(actualités|actu|infos|news|titres)/i.test(low)) {
+        await readLiveNews();
+        return;
+      }
+      if (/(météo|weather|temps fait-il)/i.test(low)) {
         await runDailyBriefing();
         return;
       }
@@ -340,7 +384,7 @@ export function App() {
         );
       }
     },
-    [auraReply, lang, messages, runDailyBriefing, settings.geminiApiKey, settings.speechRate, settings.speechVolume, tasks]
+    [auraReply, lang, messages, readLiveNews, runDailyBriefing, settings.geminiApiKey, settings.speechRate, settings.speechVolume, tasks]
   );
 
   const toggleListening = useCallback(() => {
@@ -599,6 +643,10 @@ export function App() {
           <button className="btn btn-primary" onClick={runDailyBriefing} disabled={busy}>
             <Sun size={18} />
             {lang === 'fr' ? 'Briefing du Jour' : 'Daily Briefing'}
+          </button>
+          <button className="btn" onClick={readLiveNews} disabled={busy}>
+            <Newspaper size={18} />
+            {lang === 'fr' ? 'Actualités' : 'Live News'}
           </button>
           <button className="btn" onClick={openCamera}>
             <Camera size={18} />

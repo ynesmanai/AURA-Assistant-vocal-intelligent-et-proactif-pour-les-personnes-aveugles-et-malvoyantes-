@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/services/geminiservice.ts","./src/services/speechservice.ts","./src/services/weatherservice.ts","./src/types/aura.ts"],"version":"5.8.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/services/geminiservice.ts","./src/services/newsservice.ts","./src/services/speechservice.ts","./src/services/weatherservice.ts","./src/types/aura.ts"],"version":"5.8.3"}
