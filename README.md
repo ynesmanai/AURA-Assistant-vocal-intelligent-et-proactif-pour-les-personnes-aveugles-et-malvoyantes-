@@ -17,7 +17,7 @@ AURA est une application web accessible conçue pour renforcer l'autonomie des p
   - Régions `aria-live="assertive"` pour lecteurs d'écran, police **Atkinson Hyperlegible**, mode **Contraste élevé** et **Texte agrandi**.
 - **Briefing Audio Quotidien, Météo & Actualités en Direct (100% Gratuit)** :
   - Météo réelle via **Open-Meteo API** (gratuit, sans clé API, sans carte bancaire).
-  - Actualités mondiales en direct via **France 24** (FR) et **BBC World News** (EN) (flux RSS gratuits sans clé).
+  - Actualités en direct via **Mosaïque FM / Kapitalis (Tunisie)** en français et **BBC World News** en anglais (flux RSS gratuits sans clé).
   - Lecture vocale des tâches du jour + **suggestion proactive** de rappel de départ avec confirmation vocale (*« Oui » / « Non »*).
 - **Gestionnaire Vocal de Tâches & Rappels** :
   - Ajout/lecture par la voix (*« Ajoute appeler le médecin »*, *« Quelles sont mes tâches ? »*) avec sauvegarde locale (`localStorage`).
